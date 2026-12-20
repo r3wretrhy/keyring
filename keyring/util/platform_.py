@@ -10,14 +10,23 @@ def _data_root_Windows():
     return root / 'Python Keyring'
 
 
+def _xdg_dir(env_var, fallback):
+    value = os.environ.get(env_var)
+    if value:
+        path = pathlib.Path(value)
+        if path.is_absolute():
+            return path
+    return fallback
+
+
 def _data_root_Linux():
     """
     Use freedesktop.org Base Dir Specification to determine storage
     location.
     """
     fallback = pathlib.Path.home() / '.local/share'
-    root = os.environ.get('XDG_DATA_HOME', None) or fallback
-    return pathlib.Path(root, 'python_keyring')
+    root = _xdg_dir('XDG_DATA_HOME', fallback)
+    return root / 'python_keyring'
 
 
 _config_root_Windows = _data_root_Windows
@@ -29,9 +38,8 @@ def _config_root_Linux():
     location.
     """
     fallback = pathlib.Path.home() / '.config'
-    key = 'XDG_CONFIG_HOME'
-    root = os.environ.get(key, None) or fallback
-    return pathlib.Path(root, 'python_keyring')
+    root = _xdg_dir('XDG_CONFIG_HOME', fallback)
+    return root / 'python_keyring'
 
 
 # by default, use Unix convention
