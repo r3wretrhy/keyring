@@ -149,10 +149,8 @@ def load_keyring(keyring_name: str) -> backend.KeyringBackend:
 
 def load_env() -> backend.KeyringBackend | None:
     """Load a keyring configured in the environment variable."""
-    try:
-        return load_keyring(os.environ['PYTHON_KEYRING_BACKEND'])
-    except KeyError:
-        return None
+    name = os.environ.get('PYTHON_KEYRING_BACKEND', '').strip()
+    return load_keyring(name) if name else None
 
 
 def _config_path():
