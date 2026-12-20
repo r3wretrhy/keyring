@@ -56,16 +56,22 @@ class Keyring(backend.SchemeSelectable, KeyringBackend):
         """
         bus = secretstorage.dbus_init()
         try:
-            if hasattr(self, 'preferred_collection'):
-                collection = secretstorage.Collection(bus, self.preferred_collection)
-            else:
-                collection = secretstorage.get_default_collection(bus)
-        except exceptions.SecretStorageException as e:
-            raise InitError(f"Failed to create the collection: {e}.") from e
-        if collection.is_locked():
-            collection.unlock()
-            if collection.is_locked():  # User dismissed the prompt
-                raise KeyringLocked("Failed to unlock the collection!")
+            try:
+                if hasattr(self, 'preferred_collection'):
+                    collection = secretstorage.Collection(
+                        bus, self.preferred_collection
+                    )
+                else:
+                    collection = secretstorage.get_default_collection(bus)
+            except exceptions.SecretStorageException as e:
+                raise InitError(f"Failed to create the collection: {e}.") from e
+            if collection.is_locked():
+                collection.unlock()
+                if collection.is_locked():  # User dismissed the prompt
+                    raise KeyringLocked("Failed to unlock the collection!")
+        except BaseException:
+            bus.close()
+            raise
         return collection
 
     def unlock(self, item):
