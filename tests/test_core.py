@@ -43,3 +43,14 @@ def test_load_config_extant(caplog, config_path):
     config_path.write_text(fail_config, encoding='utf-8')
     assert keyring.core.load_config() is not None
     assert not caplog.records
+
+
+@pytest.mark.parametrize('value', ['', '   '])
+def test_load_env_empty(monkeypatch, value):
+    monkeypatch.setenv('PYTHON_KEYRING_BACKEND', value)
+    assert keyring.core.load_env() is None
+
+
+def test_load_env_strips_whitespace(monkeypatch):
+    monkeypatch.setenv('PYTHON_KEYRING_BACKEND', ' keyring.backends.fail.Keyring ')
+    assert isinstance(keyring.core.load_env(), keyring.backends.fail.Keyring)
