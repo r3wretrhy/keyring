@@ -190,6 +190,9 @@ def load_config() -> backend.KeyringBackend | None:
         )
         return None
 
+    if not keyring_name:
+        return None
+
     return load_keyring(keyring_name)
 
 
@@ -197,6 +200,7 @@ def _load_keyring_path(config: configparser.RawConfigParser) -> None:
     "load the keyring-path option (if present)"
     try:
         path = config.get("backend", "keyring-path").strip()
-        sys.path.insert(0, os.path.expanduser(path))
+        if path:
+            sys.path.insert(0, os.path.expanduser(path))
     except (configparser.NoOptionError, configparser.NoSectionError):
         pass

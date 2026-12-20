@@ -43,3 +43,21 @@ def test_load_config_extant(caplog, config_path):
     config_path.write_text(fail_config, encoding='utf-8')
     assert keyring.core.load_config() is not None
     assert not caplog.records
+
+
+@pytest.mark.parametrize('value', ['', '   '])
+def test_load_config_empty_default_keyring(caplog, config_path, value):
+    config_path.write_text(f"[backend]\ndefault-keyring = {value}\n", encoding='utf-8')
+    assert keyring.core.load_config() is None
+    assert not caplog.records
+
+
+def test_load_config_empty_keyring_path(monkeypatch, config_path):
+    fake_path = ['/existing']
+    monkeypatch.setattr(keyring.core.sys, 'path', fake_path)
+    config_path.write_text(
+        "[backend]\nkeyring-path =   \ndefault-keyring = keyring.backends.fail.Keyring\n",
+        encoding='utf-8',
+    )
+    assert keyring.core.load_config() is not None
+    assert fake_path == ['/existing']
